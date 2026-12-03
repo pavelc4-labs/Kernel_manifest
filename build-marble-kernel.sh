@@ -15,10 +15,10 @@ fi
 
 if [[ -d "$script_dir/.repo" ]]; then
     android_root="$script_dir"
-elif [[ "$script_dir" == */.repo/local_manifests ]]; then
+elif [[ "$script_dir" == */.repo/local_manifests || "$script_dir" == */.repo/manifests ]]; then
     android_root="$(cd -- "$script_dir/../.." && pwd -P)"
 else
-    printf 'Run this script from an Android checkout root or keep it in .repo/local_manifests.\n' >&2
+    printf 'Run this script from an Android checkout root or a repo manifest checkout.\n' >&2
     exit 2
 fi
 
@@ -30,7 +30,7 @@ jobs="${JOBS:-$(nproc --all)}"
 
 if [[ ! -x "$source_root/tools/bazel" ]]; then
     printf 'Kleaf launcher not found: %s\n' "$source_root/tools/bazel" >&2
-    printf 'Copy kernel-6.6.xml into .repo/local_manifests and run repo sync -g kernel-platform-66.\n' >&2
+    printf 'Run repo sync -g kernel-platform-66 first.\n' >&2
     exit 1
 fi
 

@@ -1,28 +1,31 @@
 # Minimal Marble kernel build
 
-This setup syncs the Android 6.6 Kleaf toolchain plus Marble's kernel, DTS,
-build rules, and external modules. It does not sync the LineageOS ROM source.
+This standalone repo manifest syncs the Android 6.6 Kleaf toolchain, Marble's
+kernel and device trees, build rules, and external modules. It does not sync
+the LineageOS ROM source. `default.xml` includes `kernel-6.6.xml` and
+`marble.xml`, so the local manifests do not need to be copied into the checkout.
 
-## One-time setup
+## Sync
+
+Publish `default.xml`, `kernel-6.6.xml`, `marble.xml`, and
+`build-marble-kernel.sh` on the `main` branch of
+`pavelc4-labs/Kernel_manifest`. Then run these commands in an empty directory:
 
 ```sh
-repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs
-mkdir -p .repo/local_manifests
-cp /path/to/lineage-marble-local-manifest/kernel-6.6.xml .repo/local_manifests/
-cp /path/to/lineage-marble-local-manifest/marble.xml .repo/local_manifests/
-cp /path/to/lineage-marble-local-manifest/build-marble-kernel.sh .repo/local_manifests/
-repo sync -c -g kernel-platform-66 -j"$(nproc --all)" --depth=1 --no-tags --optimized-fetch
+repo init -u https://github.com/pavelc4-labs/Kernel_manifest.git -b main --git-lfs
+repo sync -c -g kernel-platform-66 -j24 --no-tags --optimized-fetch
 ```
 
-Keep these three files in `.repo/local_manifests/`. The group filter limits
-sync to the kernel 6.6 projects, including the Marble build repos.
+The group filter selects the kernel 6.6 projects, including the Marble repos.
+`repo init` uses the server's default shallow depth; `repo sync` does not take a
+`--depth` option.
 
 ## Build
 
-From the Android checkout root:
+From the checkout root:
 
 ```sh
-./.repo/local_manifests/build-marble-kernel.sh
+./.repo/manifests/build-marble-kernel.sh
 ```
 
 The script builds Kleaf's `waipio_perf_dist` and Marble's `marble_dist`. It
